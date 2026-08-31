@@ -1,10 +1,51 @@
 # CineWave – Movie Ticket Booking System
 
-A case-management application built on the Pega Platform that models an end-to-end movie ticket booking workflow — from ticket request to seat allocation and confirmation — using low-code case design, business rules, SLAs, and automated correspondence.
+A case-management application built on the Pega Platform that automates movie ticket booking end-to-end — replacing manual, email-based booking with a trackable digital workflow covering request intake, seat availability, pricing, customer approval, ticket issuance, and confirmation.
 
-## Overview
+## Problem
 
-CineWave Entertainment needed to move movie ticket bookings off manual email/offline handling and into a trackable, automated workflow. This app models that as a Pega case type with a five-stage lifecycle, validation, cost calculation, an approval gate, and automated notifications.
+CineWave Entertainment manages ticket bookings across multiple theatres and locations. That process was handled manually through emails and offline systems, causing delays, poor visibility into booking status, and inconsistent customer communication.
+
+This application solves that by giving CineWave a structured digital case for every booking — one that:
+
+- Lets customers submit ticket requests directly
+- Checks seat availability automatically before a booking proceeds
+- Calculates total cost without manual pricing work
+- Captures a clear customer confirmation before finalizing a booking
+- Tracks every booking's status from request to resolution
+- Notifies customers automatically once a booking is confirmed
+
+## Case Flow
+
+```mermaid
+flowchart TD
+    A[Customer submits request<br/>Movie, Show Date/Time, Tickets] --> B{Availability Stage}
+    B --> C[Check Seat Availability]
+    C --> D[Calculate Total Cost<br/>Ticket Price × Number of Tickets]
+    D --> E{Approval Stage}
+    E -->|Confirmed| F[Booking Execution Stage]
+    E -->|Cancelled| G[Resolved – Cancelled]
+    F --> H[Allocate Seat Numbers<br/>Generate Ticket ID]
+    H --> I{Show Type?}
+    I -->|Premium| J[Route to PremiumShowQueue]
+    I -->|Standard| K[Route to StandardShowQueue]
+    J --> L[Resolved – Confirmed]
+    K --> L
+    L --> M[Automated Email Confirmation<br/>Case ID, Movie, Seats, Total Cost]
+```
+
+## Features
+
+| Area | What it does |
+|---|---|
+| **Request intake** | Single-screen form capturing Customer Name, Customer Email, Movie Name, Show Type, Show Date, Show Time, and Number of Tickets. |
+| **Seat availability** | Available Seats Count is captured, and Seat Availability Status (Available / Not Available) is derived automatically against the requested ticket count. |
+| **Cost calculation** | Total Cost is a live calculated field — Ticket Price × Number of Tickets — recalculating automatically with no manual entry. |
+| **Customer approval** | A dedicated approval step captures Booking Status (Confirm / Cancel) and branches the case accordingly. |
+| **Booking execution** | Generates a unique Ticket ID and Seat Numbers, and sets Booking Confirmation Status on the case. |
+| **Automated notification** | An email correspondence rule fires on case resolution, pulling in live case data — Case ID, Movie Name, Show Date/Time, Seat Numbers, Total Cost. |
+| **SLA** | Goal of 1 day / Deadline of 2 days from case creation, with automatic priority escalation if either is missed. |
+| **Smart routing** | Bookings route automatically to `PremiumShowQueue` or `StandardShowQueue` based on Show Type — no manual triage. |
 
 ## Case Lifecycle
 
@@ -12,26 +53,20 @@ CineWave Entertainment needed to move movie ticket bookings off manual email/off
 Initial Request → Availability → Approval → Booking Execution → Resolved
 ```
 
-## Features
+## Data Model
 
-- **Booking request form** — captures Customer Name, Customer Email, Movie Name, Show Type, Show Date, Show Time, Number of Tickets, and Ticket Price in a single step.
-- **Seat availability check** — Available Seats Count is captured, and Seat Availability Status is derived automatically (Available / Not Available) based on seats vs. tickets requested.
-- **Automatic cost calculation** — Total Cost is a calculated (read-only) field driven by Ticket Price × Number of Tickets, so it can't be entered incorrectly or go stale.
-- **Customer approval step** — Booking Status (Confirm / Cancel) branches the case: confirmed bookings continue to execution, cancelled ones resolve without further processing.
-- **Booking execution** — generates a Ticket ID and Seat Numbers and sets Booking Confirmation Status on the case.
-- **Automated email confirmation** — triggered on case resolution, with live case data (Case ID, Movie Name, Show Date/Time, Seat Numbers, Total Cost) inserted directly into the correspondence.
-- **SLA** — Goal of 1 day / Deadline of 2 days from case creation; case urgency/priority increases automatically if either is missed.
-- **Conditional routing** — bookings route automatically to `PremiumShowQueue` or `StandardShowQueue` based on Show Type, with no manual triage needed.
+- **Movie Ticket Request** (case type) — the primary case driving the booking lifecycle
+- **Movie** — Movie Name, Genre
+- **Show** — Show Date, Show Time, Show Type, Seat Capacity
 
 ## Built With
 
-Pega Platform — App Studio (case design, data model, calculated properties, SLAs, correspondence rules, business-logic routing). Initial scaffold generated via Pega Blueprint, then extended and corrected manually.
+**Pega Platform** — App Studio (case design, calculated properties, SLAs, correspondence rules, business-logic routing), scaffolded initially via Pega Blueprint and extended manually.
 
-## Known Limitations
+## Screenshots
 
-- Movie and Show are currently modeled as fields on the case rather than fully independent, reusable Data Type objects.
-- No dedicated Customer persona/operator is separated from the default operator used for testing.
+*(Add screenshots of the app studio flow, live case, and confirmation email here)*
 
-## Submission Document
+## Full Write-Up
 
-Full write-up with screenshots, design rationale, and Q&A: [`MovieTicket_ShivaKumar_Kanneboina.docx`](./MovieTicket_ShivaKumar_Kanneboina.docx)
+Detailed submission with screenshots and design notes: [`MovieTicket_ShivaKumar_Kanneboina.docx`](./MovieTicket_ShivaKumar_Kanneboina.docx)
